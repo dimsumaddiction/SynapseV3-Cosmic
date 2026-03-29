@@ -1,0 +1,62 @@
+return (
+    <div className="synapse-theme" style={{ height: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden', backgroundColor: 'var(--app-bg)' }}>
+
+      <div className="hw-titlebar flex items-center w-full min-h-[35px] shrink-0 border-b border-[var(--border-color)] pb-1" style={{ WebkitAppRegion: 'drag' }}>
+        <div id="titlebar-middle-text" className="pl-3 font-semibold text-sm text-[var(--text-color)] pt-1">Console</div>
+        <div id="controls" className="flex ml-auto z-10 h-full" style={{ WebkitAppRegion: 'no-drag' }}>
+          <div className="control px-3 pt-1 flex items-center hover:bg-white/10 cursor-pointer text-[var(--text-color)]" onClick={() => window.electron?.consoleMinimize?.()}>
+            <iconify-icon icon="fluent:subtract-16-regular"></iconify-icon>
+          </div>
+          <div className="control px-3 pt-1 flex items-center hover:bg-white/10 cursor-pointer text-[var(--text-color)]" onClick={() => window.electron?.consoleMaximize?.()}>
+            <iconify-icon icon="fluent:maximize-16-regular"></iconify-icon>
+          </div>
+          <div className="control px-3 pt-1 flex items-center hover:bg-red-500 cursor-pointer text-[var(--text-color)]" onClick={() => window.electron?.consoleClose?.()}>
+            <iconify-icon icon="fluent:dismiss-16-regular"></iconify-icon>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-col w-full overflow-hidden" style={{ flex: 1, backgroundColor: 'var(--editor-bg)', color: 'var(--text-color)' }}>
+        <div className="console-header flex w-full items-center gap-2 p-2 shrink-0 border-b border-[var(--border-color)] bg-[var(--app-bg)]">
+          <button className="hw-button flex items-center gap-1 rounded-md px-3 py-1.5 text-sm hover:brightness-110" onClick={copyLogs}>
+            <iconify-icon icon="fluent:clipboard-20-filled"></iconify-icon> Copy
+          </button>
+          <button className="hw-button flex items-center gap-1 rounded-md px-3 py-1.5 text-sm hover:brightness-110" onClick={clearLogs}>
+            <iconify-icon icon="fluent:eraser-20-filled"></iconify-icon> Clear
+          </button>
+          <div className="hw-textbox rounded-md grow h-full">
+            <div className="flex items-center gap-2 border border-[var(--border-color)] px-2 py-1.5 rounded bg-[var(--editor-bg)]">
+              <iconify-icon icon="fluent:search-20-filled"></iconify-icon>
+              <input 
+                className="w-full bg-transparent outline-none text-[var(--text-color)] text-sm" 
+                placeholder="Search console..."
+                value={search} onChange={e => setSearch(e.target.value)} 
+              />
+            </div>
+          </div>
+          <div className="flex items-center gap-2 px-2 cursor-pointer select-none" onClick={() => setAutoscroll(!autoscroll)}>
+            <div className={`h-5 w-9 rounded-full px-0.5 flex items-center transition-all duration-200 ${autoscroll ? 'bg-blue-500' : 'bg-gray-600'}`}>
+              <div className={`h-3.5 w-3.5 bg-white rounded-full transition-all duration-200 ${autoscroll ? 'translate-x-4' : 'translate-x-0'}`}></div>
+            </div>
+            <span className="text-sm text-[var(--text-color)]">Autoscroll</span>
+          </div>
+        </div>
+
+        <div ref={logsContainerRef} className="console-contents flex flex-col w-full p-3 overflow-auto font-mono text-sm leading-relaxed" style={{ flex: 1 }}>
+          {filteredLogs.map(log => (
+             <div key={log.id} style={getLogStyle(log.status)} className="whitespace-pre-wrap break-all py-0.5">
+               {log.message}
+             </div>
+          ))}
+          {filteredLogs.length === 0 && (
+             <div className="opacity-50 italic mt-4 text-center text-sm">No console output...</div>
+          )}
+        </div>
+      </div>
+
+    </div>
+  )
+}
+
+export default ConsoleWindow
+
